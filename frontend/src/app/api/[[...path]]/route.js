@@ -32,9 +32,9 @@ async function handleRequest(req, context) {
         if (contentType.includes('multipart/form-data')) {
             // For file uploads, we need to pass the raw body stream
             fetchOptions.body = req.body;
-            // Let the fetch handle boundary generation for multipart
-            // so we remove content-type header to let fetch set it with the boundary
-            headers.delete('content-type');
+            // Node.js requires duplex: 'half' when sending a body with fetch
+            fetchOptions.duplex = 'half';
+            // Keep the original content-type header with the boundary intact
         } else {
             const bodyText = await req.text();
             fetchOptions.body = bodyText;
@@ -43,7 +43,6 @@ async function handleRequest(req, context) {
     
     try {
         const response = await fetch(targetUrl, fetchOptions);
-        const data = await response.blob();
         
         const resHeaders = new Headers();
         response.headers.forEach((value, key) => {
@@ -55,11 +54,23 @@ async function handleRequest(req, context) {
             }
         });
         
-        return new NextResponse(data, {
-            status: response.status,
-            statusText: response.statusText,
-            headers: resHeaders,
-        });
+        // For successful responses, stream the body directly
+        // For error responses, we need to read the body to include it in the response
+        if (response.ok) {
+            return new NextResponse(response.body, {
+                status: response.status,
+                statusText: response.statusText,
+                headers: resHeaders,
+            });
+        } else {
+            // For errors, read the body and return it
+            const data = await response.text();
+            return new NextResponse(data, {
+                status: response.status,
+                statusText: response.statusText,
+                headers: resHeaders,
+            });
+        }
     } catch (error) {
         console.error('BFF proxy error:', error);
         return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });

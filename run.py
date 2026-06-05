@@ -11,6 +11,8 @@ def main():
     parser.add_argument("--fe-port", type=int, default=3001, help="Frontend port (default: 3001)")
     parser.add_argument("--be-port", type=int, default=8001, help="Backend port (default: 8001)")
     parser.add_argument("--mode", choices=["dev", "prod"], default="dev", help="Execution mode (dev/prod, default: dev)")
+    parser.add_argument("--turbo", action="store_true", help="Start frontend dev server with Turbopack instead of Webpack")
+    parser.add_argument("--max-old-space-size", type=int, default=2048, help="Node.js max-old-space-size in MB (default: 2048)")
     args = parser.parse_args()
 
     # Determine system and paths
@@ -69,9 +71,14 @@ def main():
         print(f"[*] Starting Frontend on port {args.fe_port} ({args.mode} mode)...")
         fe_env = os.environ.copy()
         fe_env["BACKEND_URL"] = f"http://127.0.0.1:{args.be_port}"
+        # Increase Node.js memory limit to prevent out-of-memory errors during compilation
+        fe_env["NODE_OPTIONS"] = f"--max-old-space-size={args.max_old_space_size}"
         
         if args.mode == "dev":
-            fe_cmd = f"npm run dev -- -p {args.fe_port}"
+            if args.turbo:
+                fe_cmd = f"npm run dev -- --turbo -p {args.fe_port}"
+            else:
+                fe_cmd = f"npm run dev -- --webpack -p {args.fe_port}"
         else:
             fe_cmd = f"npm run start -- -p {args.fe_port}"
 
@@ -109,11 +116,14 @@ def main():
         # Graceful cleanup of processes
         if be_proc and be_proc.poll() is None:
             print("[*] Stopping Backend server...")
-            be_proc.terminate()
-            try:
-                be_proc.wait(timeout=3)
-            except subprocess.TimeoutExpired:
-                be_proc.kill()
+            if is_windows:
+                subprocess.run(f"taskkill /F /T /PID {be_proc.pid}", shell=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            else:
+                be_proc.terminate()
+                try:
+                    be_proc.wait(timeout=3)
+                except subprocess.TimeoutExpired:
+                    be_proc.kill()
 
         if fe_proc and fe_proc.poll() is None:
             print("[*] Stopping Frontend server...")
@@ -124,7 +134,7 @@ def main():
                 except Exception:
                     fe_proc.terminate()
             else:
-                fe_proc.terminate()
+                subprocess.run(f"taskkill /F /T /PID {fe_proc.pid}", shell=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             
             try:
                 fe_proc.wait(timeout=3)

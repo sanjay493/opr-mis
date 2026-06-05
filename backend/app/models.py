@@ -35,16 +35,8 @@ class PlantProduction(Base):
     report_month = Column(String, index=True, nullable=False)  # Format: YYYY-MM
     plant_name = Column(String, index=True, nullable=False)  # BSP, DSP, RSP, BSL, ISP, SAIL
     item_name = Column(String, nullable=False)  # Oven Pushing, Sinter, Hot Metal, etc.
-    month_plan = Column(Float, nullable=True)
     month_actual = Column(Float, nullable=True)
-    month_fulfillment = Column(Float, nullable=True)
-    month_cply = Column(Float, nullable=True)
-    month_growth = Column(Float, nullable=True)
-    ytd_plan = Column(Float, nullable=True)
-    ytd_actual = Column(Float, nullable=True)
-    ytd_fulfillment = Column(Float, nullable=True)
-    ytd_cply = Column(Float, nullable=True)
-    ytd_growth = Column(Float, nullable=True)
+   
 
 class TechnoEconomicParameter(Base):
     __tablename__ = "techno_economic_parameters"

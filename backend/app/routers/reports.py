@@ -75,17 +75,23 @@ def get_omi_page_4(month: str, db: Session = Depends(get_db)):
     if mn >= 4:
         ytd_months = [f"{yr}-{m:02d}" for m in range(4, mn + 1)]
         annual_months = [f"{yr}-{m:02d}" for m in range(4, 13)] + [f"{yr+1}-{m:02d}" for m in range(1, 4)]
+        ytd_cply_months = [f"{yr-1}-{m:02d}" for m in range(4, mn + 1)]
     else:
         ytd_months = [f"{yr-1}-{m:02d}" for m in range(4, 13)] + [f"{yr}-{m:02d}" for m in range(1, mn + 1)]
         annual_months = [f"{yr-1}-{m:02d}" for m in range(4, 13)] + [f"{yr}-{m:02d}" for m in range(1, 4)]
+        ytd_cply_months = [f"{yr-2}-{m:02d}" for m in range(4, 13)] + [f"{yr-1}-{m:02d}" for m in range(1, mn + 1)]
         
-    # Fetch targets and actuals
+    last_year_month = f"{yr-1}-{mn:02d}"
+
+    # Fetch targets
     targets = db.query(models.PlantProductionTarget).filter(
         models.PlantProductionTarget.report_month.in_(annual_months)
     ).all()
     
+    # Fetch actuals for current year YTD and last year YTD
+    all_actual_months = list(set(ytd_months + ytd_cply_months))
     actuals = db.query(models.PlantProduction).filter(
-        models.PlantProduction.report_month == month
+        models.PlantProduction.report_month.in_(all_actual_months)
     ).all()
     
     from collections import defaultdict
@@ -95,7 +101,7 @@ def get_omi_page_4(month: str, db: Session = Depends(get_db)):
         
     actuals_map = {}
     for a in actuals:
-        actuals_map[(a.item_name, a.plant_name)] = a
+        actuals_map[(a.item_name, a.plant_name, a.report_month)] = a
         
     items_def = [
         {"db_name": "Oven Pushing(nos/d)", "display_name": "OVEN PUSHING (Nos./day)", "plants": ["BSP", "DSP", "RSP", "BSL", "ISP"], "has_subplants": False, "subplants": []},
@@ -123,13 +129,39 @@ def get_omi_page_4(month: str, db: Session = Depends(get_db)):
             annual_plan = None
             
         month_actual = actual_obj.month_actual if actual_obj else None
-        month_cply = actual_obj.month_cply if actual_obj else None
-        month_growth = actual_obj.month_growth if actual_obj else None
         
-        ytd_actual = actual_obj.ytd_actual if actual_obj else None
-        ytd_cply = actual_obj.ytd_cply if actual_obj else None
-        ytd_growth = actual_obj.ytd_growth if actual_obj else None
+        # 1. month_cply (from previous year same month)
+        cply_obj = actuals_map.get((item_db_name, plant_name, last_year_month))
+        month_cply = cply_obj.month_actual if cply_obj else None
         
+        # 2. month_growth (percentage)
+        month_growth = None
+        if month_actual is not None and month_cply:
+            month_growth = round((month_actual - month_cply) / month_cply * 100, 1)
+            
+        # 3. ytd_actual (sum of month_actual for ytd_months)
+        ytd_actual_vals = [
+            actuals_map.get((item_db_name, plant_name, m)).month_actual
+            for m in ytd_months
+            if actuals_map.get((item_db_name, plant_name, m)) is not None
+        ]
+        ytd_actual_vals = [v for v in ytd_actual_vals if v is not None]
+        ytd_actual = sum(ytd_actual_vals) if ytd_actual_vals else None
+        
+        # 4. ytd_cply (sum of month_actual for ytd_cply_months)
+        ytd_cply_vals = [
+            actuals_map.get((item_db_name, plant_name, m)).month_actual
+            for m in ytd_cply_months
+            if actuals_map.get((item_db_name, plant_name, m)) is not None
+        ]
+        ytd_cply_vals = [v for v in ytd_cply_vals if v is not None]
+        ytd_cply = sum(ytd_cply_vals) if ytd_cply_vals else None
+        
+        # 5. ytd_growth (percentage)
+        ytd_growth = None
+        if ytd_actual is not None and ytd_cply:
+            ytd_growth = round((ytd_actual - ytd_cply) / ytd_cply * 100, 1)
+            
         month_variance = (month_actual - month_plan) if (month_actual is not None and month_plan is not None) else None
         month_fulfillment = (month_actual / month_plan * 100) if (month_actual is not None and month_plan) else None
         if month_fulfillment is not None:
@@ -214,14 +246,14 @@ def get_omi_page_4(month: str, db: Session = Depends(get_db)):
         # 1. Main integrated plants
         plant_rows = []
         for p in item["plants"]:
-            p_actual = actuals_map.get((db_name, p))
+            p_actual = actuals_map.get((db_name, p, month))
             p_targets = targets_map.get((db_name, p), [])
             plant_rows.append(make_row(p, db_name, p_actual, p_targets))
             
         # 2. Alloy/Sub-plants
         subplant_rows = []
         for sp in item["subplants"]:
-            sp_actual = actuals_map.get((db_name, sp))
+            sp_actual = actuals_map.get((db_name, sp, month))
             sp_targets = targets_map.get((db_name, sp), [])
             subplant_rows.append(make_row(sp, db_name, sp_actual, sp_targets))
             

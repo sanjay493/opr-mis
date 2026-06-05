@@ -4,7 +4,10 @@ import { useEffect, useState } from "react";
 import DashboardLayout from "../components/DashboardLayout";
 import { Upload, FileText, CheckCircle2, XCircle, AlertTriangle, Calendar } from "lucide-react";
 
+const PLANTS = ["BSP", "DSP", "RSP", "BSL", "ISP", "SAIL", "ASP", "SSP", "VISL"];
+
 export default function UploadPage() {
+  const [plant, setPlant] = useState("");
   const [month, setMonth] = useState("");
   const [file, setFile] = useState(null);
   const [uploading, setUploading] = useState(false);
@@ -36,7 +39,7 @@ export default function UploadPage() {
 
   const handleUpload = async (e) => {
     e.preventDefault();
-    if (!file || !month) return;
+    if (!file || !month || !plant) return;
     
     setUploading(true);
     setMessage(null);
@@ -44,6 +47,7 @@ export default function UploadPage() {
     const formData = new FormData();
     formData.append("file", file);
     formData.append("month", month);
+    formData.append("plant", plant);
 
     try {
       const res = await fetch("/api/upload/file", {
@@ -54,13 +58,26 @@ export default function UploadPage() {
       const data = await res.json();
 
       if (res.ok) {
-        setMessage({ type: "success", text: `Successfully uploaded and processed "${data.filename}" for month ${data.month || month}!` });
+        setMessage({ type: "success", text: `Successfully uploaded and processed "${data.filename}" for ${plant} - month ${data.month || month}!` });
         setFile(null);
         // Clear input file element
         document.getElementById("file-input").value = "";
         fetchHistory();
       } else {
-        setMessage({ type: "error", text: data.detail || "Failed to process and extract data from the file." });
+        // Extract error message safely - handle both string and validation error objects
+        let errorText = "Failed to process and extract data from the file.";
+        if (data.detail) {
+          if (typeof data.detail === "string") {
+            errorText = data.detail;
+          } else if (Array.isArray(data.detail)) {
+            // Handle array of validation errors
+            errorText = data.detail.map(err => err.msg || JSON.stringify(err)).join("; ");
+          } else if (typeof data.detail === "object" && data.detail.msg) {
+            // Handle single validation error object
+            errorText = data.detail.msg;
+          }
+        }
+        setMessage({ type: "error", text: errorText });
       }
     } catch (err) {
       console.error("Upload error:", err);
@@ -98,6 +115,25 @@ export default function UploadPage() {
           )}
 
           <form onSubmit={handleUpload}>
+            <div className="form-group">
+              <label className="form-label" htmlFor="plant-select">Select Plant</label>
+              <select
+                id="plant-select"
+                className="form-control"
+                value={plant}
+                onChange={(e) => setPlant(e.target.value)}
+                required
+              >
+                <option value="">-- Choose a Plant --</option>
+                {PLANTS.map((p) => (
+                  <option key={p} value={p}>{p}</option>
+                ))}
+              </select>
+              <small style={{ color: "var(--text-muted)", fontSize: "0.75rem", display: "block", marginTop: 4 }}>
+                Select the plant for which this report is applicable.
+              </small>
+            </div>
+
             <div className="form-group">
               <label className="form-label" htmlFor="month-picker">Report Month</label>
               <div style={{ position: "relative" }}>
@@ -151,7 +187,7 @@ export default function UploadPage() {
               type="submit"
               className="btn"
               style={{ width: "100%", height: "46px" }}
-              disabled={uploading || !file || !month}
+              disabled={uploading || !file || !month || !plant}
             >
               {uploading ? "Extracting Data..." : "Upload & Process File"}
             </button>

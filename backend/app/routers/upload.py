@@ -23,6 +23,7 @@ os.makedirs(UPLOAD_DIR, exist_ok=True)
 def upload_file(
     file: UploadFile = File(...),
     month: str = Form(..., description="Target report month in YYYY-MM format"),
+    plant: str = Form(..., description="Plant name (e.g., BSP, DSP, RSP, BSL, ISP, SAIL, ASP, SSP, VISL)"),
     db: Session = Depends(get_db),
     current_user: models.User = Depends(auth.get_current_user)
 ):
@@ -31,6 +32,14 @@ def upload_file(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Invalid month format. Expected YYYY-MM"
+        )
+    
+    # Validate plant parameter
+    valid_plants = ["BSP", "DSP", "RSP", "BSL", "ISP", "SAIL", "ASP", "SSP", "VISL"]
+    if plant not in valid_plants:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Invalid plant. Supported plants: {', '.join(valid_plants)}"
         )
         
     # Validate extension
@@ -107,7 +116,7 @@ def upload_file(
             error_message = "Failed to extract tables from monthly PDF report."
     elif file_type == "excel":
         try:
-            success = extract_and_save_excel(db, resolved_dest, month)
+            success = extract_and_save_excel(db, resolved_dest, month, plant)
             if not success:
                 error_message = "Failed to parse required columns from Excel report."
         except ValueError as ve:
