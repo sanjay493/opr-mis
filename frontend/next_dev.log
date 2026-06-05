@@ -1,0 +1,108 @@
+nohup: ignoring input
+
+> frontend@0.1.0 dev
+> next dev -p 3001
+
+▲ Next.js 16.2.7 (Turbopack)
+- Local:         http://localhost:3001
+- Network:       http://192.168.1.7:3001
+✓ Ready in 952ms
+⚠ Slow filesystem detected. The benchmark took 239ms. If /home/kumar/opr-mis/frontend/.next/dev is a network drive, consider moving it to a local folder.
+See more: https://nextjs.org/docs/app/guides/local-development
+
+ GET /login 200 in 765ms (next.js: 333ms, application-code: 432ms)
+ POST /api/auth/login 200 in 1821ms (next.js: 1345ms, application-code: 476ms)
+ GET / 200 in 131ms (next.js: 63ms, application-code: 68ms)
+ GET /api/auth/me 200 in 115ms (next.js: 27ms, application-code: 88ms)
+ GET /api/reports/months 200 in 39ms (next.js: 4ms, application-code: 34ms)
+ GET /api/auth/me 200 in 18ms (next.js: 3ms, application-code: 14ms)
+ GET /api/reports/months 200 in 21ms (next.js: 3ms, application-code: 18ms)
+[browser] The width(-1) and height(-1) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+[browser] The width(-1) and height(-1) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+ GET /api/reports/summary/2026-04 200 in 30ms (next.js: 6ms, application-code: 24ms)
+[browser] The width(-1) and height(-1) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+[browser] The width(-1) and height(-1) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+ GET /omi-page-4 200 in 252ms (next.js: 36ms, application-code: 216ms)
+ GET /api/auth/me 200 in 57ms (next.js: 23ms, application-code: 34ms)
+ GET /api/reports/months 200 in 35ms (next.js: 17ms, application-code: 19ms)
+ GET /api/reports/omi-page-4/2026-04 200 in 37ms (next.js: 5ms, application-code: 32ms)
+ GET /api/reports/omi-page-4/2025-11 200 in 50ms (next.js: 20ms, application-code: 30ms)
+ GET /api/reports/omi-page-4/2025-11/excel 200 in 314ms (next.js: 32ms, application-code: 282ms)
+ GET /omi-page-4 200 in 91ms (next.js: 4ms, application-code: 87ms)
+ GET /api/auth/me 200 in 46ms (next.js: 17ms, application-code: 29ms)
+ GET /api/reports/months 200 in 50ms (next.js: 26ms, application-code: 24ms)
+ GET /api/reports/omi-page-4/2026-04 200 in 22ms (next.js: 5ms, application-code: 18ms)
+ GET /api/reports/omi-page-4/2025-11 200 in 104ms (next.js: 24ms, application-code: 80ms)
+ GET /api/reports/omi-page-4/2026-04 200 in 44ms (next.js: 24ms, application-code: 20ms)
+ GET /omi-page-4 200 in 82ms (next.js: 10ms, application-code: 72ms)
+ GET /api/auth/me 200 in 97ms (next.js: 55ms, application-code: 42ms)
+ GET /api/reports/months 200 in 104ms (next.js: 67ms, application-code: 37ms)
+ GET /api/reports/omi-page-4/2026-04 200 in 36ms (next.js: 7ms, application-code: 29ms)
+✓ Compiled in 11.2s
+ GET /login 200 in 103ms (next.js: 5ms, application-code: 98ms)
+ POST /api/auth/login 200 in 456ms (next.js: 23ms, application-code: 433ms)
+ GET / 200 in 106ms (next.js: 9ms, application-code: 97ms)
+ GET /api/auth/me 200 in 53ms (next.js: 10ms, application-code: 42ms)
+ GET /api/reports/months 200 in 68ms (next.js: 32ms, application-code: 36ms)
+ GET /api/auth/me 200 in 19ms (next.js: 3ms, application-code: 16ms)
+ GET /api/reports/months 200 in 50ms (next.js: 6ms, application-code: 44ms)
+[browser] The width(-1) and height(-1) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+[browser] The width(-1) and height(-1) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+ GET /api/reports/summary/2026-04 200 in 44ms (next.js: 23ms, application-code: 21ms)
+[browser] The width(-1) and height(-1) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+[browser] The width(-1) and height(-1) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+ GET /omi-page-4 200 in 55ms (next.js: 8ms, application-code: 47ms)
+ GET /api/auth/me 200 in 43ms (next.js: 14ms, application-code: 29ms)
+ GET /api/reports/months 200 in 24ms (next.js: 3ms, application-code: 21ms)
+ GET /api/auth/me 200 in 28ms (next.js: 6ms, application-code: 22ms)
+ GET /api/reports/months 200 in 48ms (next.js: 6ms, application-code: 42ms)
+ GET /api/reports/omi-page-4/2026-04 200 in 18ms (next.js: 3ms, application-code: 15ms)
+ GET /api/reports/omi-page-4/2025-11 200 in 51ms (next.js: 13ms, application-code: 38ms)
+ GET /api/reports/omi-page-4/2025-11/excel 200 in 210ms (next.js: 12ms, application-code: 198ms)
+ GET /api/reports/omi-page-4/2026-04 200 in 44ms (next.js: 23ms, application-code: 21ms)
+ GET /techno-economic 200 in 929ms (next.js: 758ms, application-code: 170ms)
+ GET /api/auth/me 200 in 52ms (next.js: 23ms, application-code: 29ms)
+ GET /api/reports/months 200 in 54ms (next.js: 29ms, application-code: 25ms)
+ GET /api/auth/me 200 in 16ms (next.js: 3ms, application-code: 13ms)
+ GET /api/reports/months 200 in 20ms (next.js: 2ms, application-code: 18ms)
+ GET /api/reports/techno-economic/2026-04 200 in 26ms (next.js: 5ms, application-code: 21ms)
+[browser] The width(-1) and height(-1) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+[browser] The width(-1) and height(-1) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+ GET /omi-page-4 200 in 90ms (next.js: 18ms, application-code: 72ms)
+ GET /api/auth/me 200 in 107ms (next.js: 50ms, application-code: 57ms)
+ GET /api/reports/months 200 in 22ms (next.js: 4ms, application-code: 18ms)
+ GET /api/auth/me 200 in 20ms (next.js: 3ms, application-code: 17ms)
+ GET /api/reports/months 200 in 27ms (next.js: 4ms, application-code: 23ms)
+ GET /api/reports/omi-page-4/2026-04 200 in 21ms (next.js: 5ms, application-code: 17ms)
+ GET /omi-page-4/2026-04 404 in 374ms (next.js: 208ms, application-code: 166ms)
+ GET /omi-page-4/2026-04 404 in 118ms (next.js: 15ms, application-code: 103ms)
